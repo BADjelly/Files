@@ -100,8 +100,7 @@ namespace Files.App
 
 					try
 					{
-						_ = provider.GetRequiredService<IFileTagsSettingsService>();
-
+						// REMOVED ad3114988: Do NOT eagerly warm IFileTagsSettingsService here — it initializes Tags/Categories stores before SharedTagsDirectory is set during server startup.
 						// Load the appearance settings needed for the first frame off the UI thread.
 						if (isStartupTask && provider.GetRequiredService<IGeneralSettingsService>().CloseToBackground)
 							return provider;
