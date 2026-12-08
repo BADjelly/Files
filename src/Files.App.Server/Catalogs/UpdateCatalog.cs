@@ -101,8 +101,24 @@ internal static class UpdateCatalog
 		};
 		if (url is null)
 			return false;
-		await using var stream = await client.GetStreamAsync(url);
-		var document = await XDocument.LoadAsync(stream, LoadOptions.None, stopping.Token);
+
+		XDocument document;
+		if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeFile)
+		{
+			await using var stream = File.OpenRead(uri.LocalPath);
+			document = await XDocument.LoadAsync(stream, LoadOptions.None, stopping.Token);
+		}
+		else if (Uri.IsWellFormedUriString(url, UriKind.Absolute))
+		{
+			await using var stream = await client.GetStreamAsync(url);
+			document = await XDocument.LoadAsync(stream, LoadOptions.None, stopping.Token);
+		}
+		else
+		{
+			await using var stream = File.OpenRead(url);
+			document = await XDocument.LoadAsync(stream, LoadOptions.None, stopping.Token);
+		}
+
 		var root = document.Root;
 		var bundle = root?.Element(root.Name.Namespace + "MainBundle");
 		var installed = Package.Current.Id.Version;
