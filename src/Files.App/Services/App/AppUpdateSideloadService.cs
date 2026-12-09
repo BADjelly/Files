@@ -61,7 +61,11 @@ namespace Files.App.Services
 			private set => SetProperty(ref _areReleaseNotesAvailable, value);
 		}
 
-		public SideloadUpdateService() => App.ServerChanged += OnServerChanged;
+		public SideloadUpdateService()
+		{
+			_customCdnUrl = Ioc.Default.GetRequiredService<IUserSettingsService>().GeneralSettingsService.CustomUpdateCdnUrl;
+			App.ServerChanged += OnServerChanged;
+		}
 
 		private async void OnServerChanged(object? sender, string name)
 		{
@@ -78,6 +82,7 @@ namespace Files.App.Services
 		{
 			_customCdnUrl = string.IsNullOrWhiteSpace(url) ? null : url;
 			InvalidateUpdates();
+			_ = CheckForUpdatesAsync();
 		}
 
 		private void InvalidateUpdates()
@@ -92,6 +97,7 @@ namespace Files.App.Services
 
 		public async Task CheckForUpdatesAsync()
 		{
+			await MainWindow.Instance.DispatcherQueue.EnqueueOrInvokeAsync(() => IsUpdateAvailable = false);
 			await SafetyExtensions.IgnoreExceptions(async () =>
 			{
 				var available = _customCdnUrl is not null
