@@ -118,22 +118,21 @@ namespace Files.App.Services.Settings
 			return FileTagList.Where(x => x.Name.Equals(tagName, StringComparison.OrdinalIgnoreCase));
 		}
 
-		public void CreateNewTag(string newTagName, string color, string categoryId)
+		public void CreateNewTag(string newTagName, string color, string categoryId, string? details = null)
 		{
 			var newTag = new TagViewModel(
 				newTagName,
 				color,
-				Guid.NewGuid().ToString())
-			{
-				CategoryId = categoryId
-			};
+				Guid.NewGuid().ToString(),
+				categoryId,
+				details);
 
 			var oldTags = FileTagList.ToList();
 			oldTags.Add(newTag);
 			FileTagList = oldTags;
 		}
 
-		public void EditTag(string uid, string name, string color, string categoryId)
+		public void EditTag(string uid, string name, string color, string categoryId, string? details = null)
 		{
 			var index = GetTagIndex(uid);
 			if (index == -1)
@@ -141,10 +140,7 @@ namespace Files.App.Services.Settings
 
 			var oldTags = FileTagList.ToList();
 			oldTags.RemoveAt(index);
-			var editedTag = new TagViewModel(name, color, uid)
-			{
-				CategoryId = categoryId
-			};
+			var editedTag = new TagViewModel(name, color, uid, categoryId, details);
 			oldTags.Insert(index, editedTag);
 			FileTagList = oldTags;
 		}

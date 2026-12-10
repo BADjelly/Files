@@ -17,9 +17,9 @@ namespace Files.App.Data.Contracts
 
 		IEnumerable<TagViewModel> GetTagsByName(string tagName);
 
-		void CreateNewTag(string newTagName, string color, string categoryId);
+		void CreateNewTag(string newTagName, string color, string categoryId, string? details = null);
 
-		void EditTag(string uid, string name, string color, string categoryId);
+		void EditTag(string uid, string name, string color, string categoryId, string? details = null);
 
 		void DeleteTag(string uid);
 

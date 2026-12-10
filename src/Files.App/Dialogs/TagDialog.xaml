@@ -38,6 +38,8 @@
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
 
 		<!--  Name  -->
@@ -98,9 +100,26 @@
 			</ComboBox.ItemTemplate>
 		</ComboBox>
 
+		<!--  Details  -->
+		<TextBlock
+			Grid.Row="3"
+			Grid.Column="0"
+			VerticalAlignment="Center"
+			Text="{helpers:ResourceString Name=Details}" />
+		<TextBox
+			Grid.Row="3"
+			Grid.Column="1"
+			MinHeight="80"
+			MaxHeight="200"
+			AcceptsReturn="True"
+			PlaceholderText="{helpers:ResourceString Name=Details}"
+			ScrollViewer.VerticalScrollBarVisibility="Auto"
+			Text="{x:Bind ViewModel.Details, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+			TextWrapping="Wrap" />
+
 		<!--  Invalid Name Warning  -->
 		<Grid
-			Grid.Row="3"
+			Grid.Row="4"
 			Grid.ColumnSpan="2"
 			Padding="12,4"
 			VerticalAlignment="Stretch"

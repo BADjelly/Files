@@ -68,18 +68,19 @@ namespace Files.App.Services.Settings
 			return FileCategoryList.SingleOrDefault(x => x.Uid == uid);
 		}
 
-		public void CreateNewCategory(string newCategoryName)
+		public void CreateNewCategory(string newCategoryName, string? details = null)
 		{
 			var newCategory = new CategoryViewModel(
 				newCategoryName,
-				Guid.NewGuid().ToString());
+				Guid.NewGuid().ToString(),
+				details);
 
 			var oldCategories = FileCategoryList.ToList();
 			oldCategories.Add(newCategory);
 			FileCategoryList = oldCategories;
 		}
 
-		public void EditCategory(string uid, string name)
+		public void EditCategory(string uid, string name, string? details = null)
 		{
 			var index = GetCategoryIndex(uid);
 			if (index == -1)
@@ -87,7 +88,7 @@ namespace Files.App.Services.Settings
 
 			var oldCategories = FileCategoryList.ToList();
 			oldCategories.RemoveAt(index);
-			oldCategories.Insert(index, new CategoryViewModel(name, uid));
+			oldCategories.Insert(index, new CategoryViewModel(name, uid, details));
 			FileCategoryList = oldCategories;
 		}
 

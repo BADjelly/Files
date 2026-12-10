@@ -50,7 +50,8 @@ namespace Files.App.Data.Items
 
 		FrameworkElement? ISidebarItemPresentationModel.IconElement => null;
 
-		public object? ToolTip => Text;
+		public object? ToolTip
+			=> Category?.Details;
 
 		FrameworkElement? ISidebarItemPresentationModel.ItemDecorator => null;
 

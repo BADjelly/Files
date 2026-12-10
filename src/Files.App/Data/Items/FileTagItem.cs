@@ -65,7 +65,8 @@ namespace Files.App.Data.Items
 
 		FrameworkElement? ISidebarItemPresentationModel.IconElement => IconElement;
 
-		public object? ToolTip => null;
+		public object? ToolTip
+			=> FileTag?.Details;
 
 		FrameworkElement? ISidebarItemPresentationModel.ItemDecorator => null;
 

@@ -86,6 +86,19 @@ namespace Files.App.ViewModels.Dialogs
 			}
 		}
 
+		private string _details = string.Empty;
+		public string Details
+		{
+			get => _details;
+			set
+			{
+				if (!SetProperty(ref _details, value))
+					return;
+
+				OnPropertyChanged(nameof(CanCommit));
+			}
+		}
+
 		private CategoryViewModel? _selectedCategory;
 		public CategoryViewModel? SelectedCategory
 		{
@@ -133,6 +146,7 @@ namespace Files.App.ViewModels.Dialogs
 			Title = "CreateNewTag";
 			Name = string.Empty;
 			Color = ColorHelpers.RandomColor();
+			Details = string.Empty;
 			SelectedCategory = _allCategories.FirstOrDefault();
 			_isNameValid = true;
 		}
@@ -143,6 +157,7 @@ namespace Files.App.ViewModels.Dialogs
 			Title = "EditTag";
 			Name = tag.Tag.Name;
 			Color = tag.Tag.Color;
+			Details = tag.Tag.Details ?? string.Empty;
 			SelectedCategory = _allCategories.FirstOrDefault(c => c.Uid == tag.Tag.CategoryId);
 			_isNameValid = true;
 		}
@@ -152,6 +167,8 @@ namespace Files.App.ViewModels.Dialogs
 		public string GetResultColor() => Color;
 
 		public string GetResultCategoryId() => SelectedCategory?.Uid ?? string.Empty;
+
+		public string? GetResultDetails() => string.IsNullOrWhiteSpace(Details) ? null : Details;
 
 		private void OnPrimaryClick()
 		{

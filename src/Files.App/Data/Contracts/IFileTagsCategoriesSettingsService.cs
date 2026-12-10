@@ -13,9 +13,9 @@ namespace Files.App.Data.Contracts
 
 		CategoryViewModel? GetCategoryById(string uid);
 
-		void CreateNewCategory(string newCategoryName);
+		void CreateNewCategory(string newCategoryName, string? details = null);
 
-		void EditCategory(string uid, string name);
+		void EditCategory(string uid, string name, string? details = null);
 
 		void DeleteCategory(string uid);
 

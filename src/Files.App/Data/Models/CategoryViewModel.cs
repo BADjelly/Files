@@ -13,11 +13,15 @@ namespace Files.App.Data.Models
 		[JsonPropertyName("Uid")]
 		public string Uid { get; set; }
 
+		[JsonPropertyName("Details")]
+		public string? Details { get; set; }
+
 		[JsonConstructor]
-		public CategoryViewModel(string name, string uid)
+		public CategoryViewModel(string name, string uid, string? details = null)
 		{
 			Name = name;
 			Uid = uid;
+			Details = details;
 		}
 	}
 }

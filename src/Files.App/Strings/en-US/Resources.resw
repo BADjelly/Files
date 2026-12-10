@@ -2571,6 +2571,9 @@
   <data name="EditTag" xml:space="preserve">
     <value>Edit Tag</value>
   </data>
+  <data name="EditCategory" xml:space="preserve">
+    <value>Edit Category</value>
+  </data>
   <data name="Category" xml:space="preserve">
     <value>Category</value>
   </data>

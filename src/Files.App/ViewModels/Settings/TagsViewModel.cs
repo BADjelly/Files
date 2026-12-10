@@ -22,20 +22,9 @@ namespace Files.App.ViewModels.Settings
 		// Categories
 		private const string UncategorizedCategoryId = "00000000-0000-0000-0000-000000000000";
 
-		private bool isCreatingNewCategory;
-		public bool IsCreatingNewCategory
-		{
-			get => isCreatingNewCategory;
-			set => SetProperty(ref isCreatingNewCategory, value);
-		}
-
 		public ObservableCollection<ListedCategoryViewModel> Categories { get; set; }
 
 		public ICommand AddCategoryCommand { get; }
-		public ICommand SaveNewCategoryCommand { get; }
-		public ICommand CancelNewCategoryCommand { get; }
-
-		public NewCategoryViewModel NewCategory = new();
 
 		public TagsViewModel()
 		{
@@ -48,8 +37,6 @@ namespace Files.App.ViewModels.Settings
 
 			// Categories Commands
 			AddCategoryCommand = new RelayCommand(DoAddNewCategory);
-			SaveNewCategoryCommand = new RelayCommand(DoSaveNewCategory);
-			CancelNewCategoryCommand = new RelayCommand(DoCancelNewCategory);
 
 			Categories = [];
 			Categories.CollectionChanged += Categories_CollectionChanged;
@@ -108,10 +95,7 @@ namespace Files.App.ViewModels.Settings
 			if (existingTag is null)
 			{
 				// Create new tag
-				var newTag = new TagViewModel(newName, newColor, Guid.NewGuid().ToString())
-				{
-					CategoryId = newCategoryId
-				};
+				var newTag = new TagViewModel(newName, newColor, Guid.NewGuid().ToString(), newCategoryId, dialog.ViewModel.GetResultDetails());
 				var oldTags = fileTagsSettingsService.FileTagList?.ToList() ?? [];
 				oldTags.Add(newTag);
 				fileTagsSettingsService.FileTagList = oldTags;
@@ -123,7 +107,7 @@ namespace Files.App.ViewModels.Settings
 			else
 			{
 				// Edit existing tag
-				fileTagsSettingsService.EditTag(existingTag.Tag.Uid, newName, newColor, newCategoryId);
+				fileTagsSettingsService.EditTag(existingTag.Tag.Uid, newName, newColor, newCategoryId, dialog.ViewModel.GetResultDetails());
 
 				isBulkOperation = true;
 				Tags.Clear();
@@ -137,6 +121,71 @@ namespace Files.App.ViewModels.Settings
 			_ = ShowTagDialogAsync(item);
 		}
 
+		private void DoAddNewCategory()
+		{
+			_ = ShowCategoryDialogAsync(null);
+		}
+
+		public async Task ShowCategoryDialogAsync(CategoryViewModel? existingCategory)
+		{
+			var dialog = new CategoryDialog
+			{
+				ViewModel = new CategoryDialogViewModel()
+			};
+
+			if (existingCategory is null)
+			{
+				dialog.ViewModel.InitializeCreate();
+			}
+			else
+			{
+				dialog.ViewModel.InitializeEdit(existingCategory);
+			}
+
+			var result = await dialog.ShowAsync();
+			if (result != DialogResult.Primary)
+				return;
+
+			var vm = dialog.ViewModel;
+			var newName = vm.GetResultName();
+			string? newDetails = vm.GetResultDetails();
+
+			if (existingCategory is null)
+			{
+				// Create new category
+				fileTagsCategoriesSettingsService.CreateNewCategory(newName, newDetails);
+
+				isBulkOperation = true;
+				Categories.Clear();
+				fileTagsCategoriesSettingsService.FileCategoryList
+					?.Where(c => c.Uid != UncategorizedCategoryId)
+					.ForEach(category => Categories.Add(new ListedCategoryViewModel(category)));
+				isBulkOperation = false;
+			}
+			else
+			{
+				// Edit existing category
+				fileTagsCategoriesSettingsService.EditCategory(existingCategory.Uid, newName, newDetails);
+
+				isBulkOperation = true;
+				Categories.Clear();
+				fileTagsCategoriesSettingsService.FileCategoryList
+					?.Where(c => c.Uid != UncategorizedCategoryId)
+					.ForEach(category => Categories.Add(new ListedCategoryViewModel(category)));
+
+				// Refresh tags so DisplayText reflects the renamed category
+				Tags.Clear();
+				fileTagsSettingsService.FileTagList?.ForEach(tag => Tags.Add(new ListedTagViewModel(tag, fileTagsCategoriesSettingsService)));
+
+				isBulkOperation = false;
+			}
+		}
+
+		public void EditExistingCategory(ListedCategoryViewModel item)
+		{
+			_ = ShowCategoryDialogAsync(item.Category);
+		}
+
 		public void DeleteExistingTag(ListedTagViewModel item)
 		{
 			isBulkOperation = true;
@@ -146,7 +195,6 @@ namespace Files.App.ViewModels.Settings
 			fileTagsSettingsService.DeleteTag(item.Tag.Uid);
 		}
 
-		// Categories
 		private void Categories_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
 		{
 			if (isBulkOperation)
@@ -162,49 +210,6 @@ namespace Files.App.ViewModels.Settings
 			var savedCategories = Categories.Select(categoryVM => categoryVM.Category).ToList();
 			savedCategories.Insert(0, new CategoryViewModel("Uncategorized", UncategorizedCategoryId));
 			fileTagsCategoriesSettingsService.FileCategoryList = savedCategories;
-		}
-
-		private void DoAddNewCategory()
-		{
-			NewCategory.Reset();
-			IsCreatingNewCategory = true;
-		}
-
-		private void DoSaveNewCategory()
-		{
-			IsCreatingNewCategory = false;
-
-			fileTagsCategoriesSettingsService.CreateNewCategory(NewCategory.Name);
-
-			isBulkOperation = true;
-			Categories.Clear();
-			fileTagsCategoriesSettingsService.FileCategoryList
-				?.Where(c => c.Uid != UncategorizedCategoryId)
-				.ForEach(category => Categories.Add(new ListedCategoryViewModel(category)));
-			isBulkOperation = false;
-		}
-
-		private void DoCancelNewCategory()
-		{
-			IsCreatingNewCategory = false;
-		}
-
-		public void EditExistingCategory(ListedCategoryViewModel item, string newName)
-		{
-			fileTagsCategoriesSettingsService.EditCategory(item.Category.Uid, newName);
-
-			isBulkOperation = true;
-
-			Categories.Clear();
-			fileTagsCategoriesSettingsService.FileCategoryList
-				?.Where(c => c.Uid != UncategorizedCategoryId)
-				.ForEach(category => Categories.Add(new ListedCategoryViewModel(category)));
-
-			// Refresh tags so DisplayText reflects the renamed category
-			Tags.Clear();
-			fileTagsSettingsService.FileTagList?.ForEach(tag => Tags.Add(new ListedTagViewModel(tag, fileTagsCategoriesSettingsService)));
-
-			isBulkOperation = false;
 		}
 
 		public void DeleteExistingCategory(ListedCategoryViewModel item)

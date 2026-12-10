@@ -12,34 +12,6 @@ namespace Files.App.Data.Models
 			set => SetProperty(ref _Category, value);
 		}
 
-		private bool _IsEditing;
-		public bool IsEditing
-		{
-			get => _IsEditing;
-			set => SetProperty(ref _IsEditing, value);
-		}
-
-		private bool _IsNameValid = true;
-		public bool IsNameValid
-		{
-			get => _IsNameValid;
-			set => SetProperty(ref _IsNameValid, value);
-		}
-
-		private bool _CanCommit = false;
-		public bool CanCommit
-		{
-			get => _CanCommit;
-			set => SetProperty(ref _CanCommit, value);
-		}
-
-		private string? _NewName;
-		public string? NewName
-		{
-			get => _NewName;
-			set => SetProperty(ref _NewName, value);
-		}
-
 		public ListedCategoryViewModel(CategoryViewModel category)
 		{
 			_Category = category;
